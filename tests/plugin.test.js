@@ -281,6 +281,19 @@ test("opening a video without audio shows a short message without launching the 
     assert.equal(f.calls.length, 0);
 });
 
+test("a track list without audio before the current file loads is not conclusive", async () => {
+    const f = fixture();
+    f.events.get("iina.file-loaded")();
+    f.events.get("mpv.start-file")();
+    f.api.mpv.getNative = () => [{ type: "video", selected: true }];
+    const pending = f.plugin.generate();
+    await f.tick();
+    assert.ok(f.calls.some(([file]) => file === "/bin/sh"));
+    f.complete();
+    await pending;
+    assert.equal(f.commands.length, 1);
+});
+
 test("failed automatic attempts do not loop or retry on duplicate file-loaded events", async () => {
     const f = fixture();
     f.settings.set("autoGenerate", true);
@@ -645,18 +658,22 @@ test("CLI failures are reported and incomplete directories are removed", async (
     assert.equal(f.commands.length, 0);
 });
 
-test("audio decoding failures show a short message and keep decoder details in the log", async () => {
-    const f = fixture();
-    const pending = f.plugin.generate();
-    await f.tick();
-    const details =
-        "/video.mp4: Native decoding failed: Unsupported audio track. FFmpeg failed: Exit 1.\nDecoder details";
-    f.complete(1, details);
-    await pending;
-    assert.equal(f.messages.at(-1), "LocalSub: Couldn’t read this file’s audio.");
-    assert.equal(f.settings.get("jobStatus").message, "Couldn’t read this file’s audio.");
-    assert.ok(f.errors.includes(details));
-});
+for (const [status, message] of [
+    [3, "No audio track found."],
+    [4, "Couldn’t read this file’s audio."],
+]) {
+    test(`CLI audio failure ${status} shows a short message and logs the details`, async () => {
+        const f = fixture();
+        const pending = f.plugin.generate();
+        await f.tick();
+        const details = "Input diagnostics\nMore details";
+        f.complete(status, details);
+        await pending;
+        assert.equal(f.messages.at(-1), "LocalSub: " + message);
+        assert.equal(f.settings.get("jobStatus").message, message);
+        assert.ok(f.errors.includes(details));
+    });
+}
 
 test("empty transcripts are not attached", async () => {
     const f = fixture();

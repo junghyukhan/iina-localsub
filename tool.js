@@ -50,9 +50,12 @@ async function transcribe(api, { directory, binary, input, language, lockPath })
             );
         }
         const details = result.stderr?.trim() || `localsub exited with status ${result.status}.`;
-        if (details.includes("Native decoding failed:")) {
+        // LocalSub reserves exit codes 3 and 4 for single-file audio failures.
+        if (result.status === 3 || result.status === 4) {
             api.console.error(details);
-            throw new Error("Couldn’t read this file’s audio.");
+            throw new Error(
+                result.status === 3 ? "No audio track found." : "Couldn’t read this file’s audio.",
+            );
         }
         throw new Error(details);
     }

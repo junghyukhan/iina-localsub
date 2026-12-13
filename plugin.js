@@ -11,6 +11,7 @@ class LocalSubPlugin {
         this.autoTimer = null;
         this.autoAttemptedSession = -1;
         this.session = 0;
+        this.fileLoaded = false;
         this.selectionRevision = 0;
         this.job = null;
         this.directories = new Set();
@@ -33,6 +34,7 @@ class LocalSubPlugin {
         });
         event.on("mpv.end-file", () => this.invalidate());
         event.on("iina.file-loaded", () => {
+            this.fileLoaded = true;
             this.refresh();
             this.scheduleAuto();
         });
@@ -165,7 +167,12 @@ class LocalSubPlugin {
         const managed = binary === this.api.utils.resolvePath("@data/bin/localsub");
         try {
             const tracks = this.api.mpv.getNative("track-list");
-            if (Array.isArray(tracks) && !tracks.some(track => track.type === "audio")) {
+            if (
+                this.fileLoaded &&
+                Array.isArray(tracks) &&
+                tracks.length > 0 &&
+                !tracks.some(track => track.type === "audio")
+            ) {
                 throw new Error("No audio track found.");
             }
             if (managed) {
@@ -279,6 +286,7 @@ class LocalSubPlugin {
         if (this.autoTimer !== null) this.unschedule(this.autoTimer);
         this.autoTimer = null;
         this.session += 1;
+        this.fileLoaded = false;
         this.cancel(false);
         for (const directory of this.directories) this.removeDirectory(directory);
         this.directories.clear();
