@@ -164,6 +164,10 @@ class LocalSubPlugin {
         this.status(job, "Checking saved subtitles…", true);
         const managed = binary === this.api.utils.resolvePath("@data/bin/localsub");
         try {
+            const tracks = this.api.mpv.getNative("track-list");
+            if (Array.isArray(tracks) && !tracks.some(track => track.type === "audio")) {
+                throw new Error("No audio track found.");
+            }
             if (managed) {
                 const setup = await this.api.utils.exec("/bin/mkdir", [
                     "-p",

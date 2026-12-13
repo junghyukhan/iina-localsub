@@ -44,11 +44,17 @@ async function transcribe(api, { directory, binary, input, language, lockPath })
         api.console.log(String(message).trim());
     });
     if (result.status !== 0) {
-        throw new Error(
-            lockPath && result.status === 75
-                ? "LocalSub is busy. Try again when generation or installation finishes."
-                : (result.stderr || `localsub exited with status ${result.status}.`).trim(),
-        );
+        if (lockPath && result.status === 75) {
+            throw new Error(
+                "LocalSub is busy. Try again when generation or installation finishes.",
+            );
+        }
+        const details = result.stderr?.trim() || `localsub exited with status ${result.status}.`;
+        if (details.includes("Native decoding failed:")) {
+            api.console.error(details);
+            throw new Error("Couldn’t read this file’s audio.");
+        }
+        throw new Error(details);
     }
 }
 

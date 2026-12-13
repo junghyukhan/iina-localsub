@@ -16,6 +16,7 @@ function fixture() {
     const calls = [];
     const commands = [];
     const messages = [];
+    const errors = [];
     const menuItems = [];
     const settings = new Map([
         ["executablePath", "/tools/localsub"],
@@ -35,7 +36,7 @@ function fixture() {
             getString() {
                 return this.path;
             },
-            getNative: () => [],
+            getNative: name => (name === "track-list" ? [{ type: "audio", selected: true }] : []),
             command: (name, args) => commands.push([name, args]),
         },
         file: {
@@ -43,7 +44,7 @@ function fixture() {
             read: path => files.get(path),
             write: (path, text) => files.set(path, text),
         },
-        console: { log() {}, error() {} },
+        console: { log() {}, error: message => errors.push(message) },
         preferences: {
             get: key => settings.get(key),
             set: (key, value) => settings.set(key, value),
@@ -116,6 +117,7 @@ function fixture() {
         calls,
         commands,
         messages,
+        errors,
         settings,
         process,
         tick,
@@ -202,7 +204,10 @@ test("repeating generate does not duplicate a cached track that is already loade
     const cache = enableCache(f, true);
     f.api.mpv.getNative = name =>
         name === "track-list"
-            ? [{ type: "sub", "external-filename": cache.path, selected: false }]
+            ? [
+                  { type: "audio", selected: true },
+                  { type: "sub", "external-filename": cache.path, selected: false },
+              ]
             : [];
     await f.plugin.generate();
     assert.equal(f.commands.length, 0);
@@ -263,6 +268,17 @@ test("opt-in auto-generation starts once after a local video loads", async () =>
     f.events.get("iina.file-loaded")();
     await f.flushAuto();
     assert.equal(f.calls.filter(([file]) => file === "/bin/sh").length, 1);
+});
+
+test("opening a video without audio shows a short message without launching the CLI", async () => {
+    const f = fixture();
+    f.settings.set("autoGenerate", true);
+    f.api.mpv.getNative = () => [{ type: "video", selected: true }];
+    f.events.get("iina.file-loaded")();
+    await f.flushAuto();
+    assert.deepEqual(f.messages, ["LocalSub: No audio track found."]);
+    assert.equal(f.settings.get("jobStatus").message, "No audio track found.");
+    assert.equal(f.calls.length, 0);
 });
 
 test("failed automatic attempts do not loop or retry on duplicate file-loaded events", async () => {
@@ -627,6 +643,19 @@ test("CLI failures are reported and incomplete directories are removed", async (
     assert.match(f.messages.at(-1), /Unsupported media/);
     assert.equal(f.files.size, 0);
     assert.equal(f.commands.length, 0);
+});
+
+test("audio decoding failures show a short message and keep decoder details in the log", async () => {
+    const f = fixture();
+    const pending = f.plugin.generate();
+    await f.tick();
+    const details =
+        "/video.mp4: Native decoding failed: Unsupported audio track. FFmpeg failed: Exit 1.\nDecoder details";
+    f.complete(1, details);
+    await pending;
+    assert.equal(f.messages.at(-1), "LocalSub: Couldn’t read this file’s audio.");
+    assert.equal(f.settings.get("jobStatus").message, "Couldn’t read this file’s audio.");
+    assert.ok(f.errors.includes(details));
 });
 
 test("empty transcripts are not attached", async () => {
