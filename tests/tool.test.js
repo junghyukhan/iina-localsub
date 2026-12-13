@@ -5,8 +5,8 @@ const os = require("node:os");
 const path = require("node:path");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
-const { lockedRunner, queryCapabilities } = require("../tool.js");
-const runner = require("../runner.js");
+const { lockedRunner, queryCapabilities } = require("../src/tool.js");
+const runner = require("../src/runner.js");
 const exec = promisify(execFile);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 

@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { preferencesPage } = require("../Info.json");
+const script = path.join(__dirname, "..", path.dirname(preferencesPage), "preferences.js");
 
 function fixture() {
     const nodes = new Map();
@@ -41,7 +43,7 @@ function fixture() {
     let state = { busy: false, canInstall: true, message: "Ready" };
     let update;
     let job = null;
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../preferences.js"), "utf8"), {
+    vm.runInNewContext(fs.readFileSync(script, "utf8"), {
         document: { getElementById: id => nodes.get(id) },
         window: {
             iina: {

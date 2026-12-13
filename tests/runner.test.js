@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
-const runner = require("../runner.js");
+const runner = require("../src/runner.js");
 
 function fixture(t) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "localsub-test-"));

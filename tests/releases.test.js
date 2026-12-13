@@ -1,6 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { compareVersions, validateManifest, fetchRelease, MANIFEST_URL } = require("../releases.js");
+const {
+    compareVersions,
+    validateManifest,
+    fetchRelease,
+    MANIFEST_URL,
+} = require("../src/releases.js");
 
 const manifest = {
     version: "0.1.0",

@@ -8,23 +8,6 @@ const info = require(path.join(root, "Info.json"));
 const archive = path.join(dist, `iina-localsub-${info.version}.iinaplgz`);
 fs.mkdirSync(dist, { recursive: true });
 fs.rmSync(archive, { force: true });
-const files = [
-    "LICENSE",
-    "Info.json",
-    info.entry,
-    info.globalEntry,
-    "plugin.js",
-    "runner.js",
-    "tool.js",
-    "language.js",
-    "cache.js",
-    "cache-policy.js",
-    "settings.js",
-    "installer.js",
-    "releases.js",
-    info.preferencesPage,
-    "preferences.css",
-    "preferences.js",
-];
-execFileSync("/usr/bin/zip", ["-q", archive, ...files], { cwd: root });
+const files = ["LICENSE", "Info.json", "src", "preferences"];
+execFileSync("/usr/bin/zip", ["-qr", archive, ...files, "-x", "*/.DS_Store"], { cwd: root });
 console.log(archive);

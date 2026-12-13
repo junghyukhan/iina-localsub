@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { canonical, equivalent, resolveLanguage } = require("../language.js");
+const { canonical, equivalent, resolveLanguage } = require("../src/language.js");
 
 function api({
     override = "",

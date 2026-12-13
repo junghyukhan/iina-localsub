@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ToolInstaller } = require("../installer.js");
-const { MANIFEST_URL } = require("../releases.js");
+const { ToolInstaller } = require("../src/installer.js");
+const { MANIFEST_URL } = require("../src/releases.js");
 
 const digest = "a".repeat(64);
 const managedPath = "/private/data/bin/localsub";

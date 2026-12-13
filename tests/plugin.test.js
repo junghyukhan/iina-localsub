@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { LocalSubPlugin } = require("../plugin.js");
+const { LocalSubPlugin } = require("../src/plugin.js");
 
 function deferred() {
     let resolve;

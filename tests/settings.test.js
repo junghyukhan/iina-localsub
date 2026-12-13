@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { createSettingsSync } = require("../settings.js");
-const defaults = require("../Info.json").preferenceDefaults;
+const { createSettingsSync } = require("../src/settings.js");
+const { globalEntry, preferenceDefaults: defaults } = require("../Info.json");
 
 function assertPropertyList(value) {
     assert.notEqual(value, null, "Property lists cannot contain NSNull");
@@ -76,7 +76,7 @@ test("the global service keeps preferences serializable and saves while the inst
         }
         handle() {}
     }
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../global.js"), "utf8"), {
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", globalEntry), "utf8"), {
         iina: f.api,
         require: name =>
             name === "./installer.js"

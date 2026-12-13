@@ -6,7 +6,7 @@ const os = require("node:os");
 const { createHash } = require("node:crypto");
 const { promisify } = require("node:util");
 const exec = promisify(require("node:child_process").execFile);
-const { CachePolicy, createCacheMaintenance, cacheLimitMB } = require("../cache-policy.js");
+const { CachePolicy, createCacheMaintenance, cacheLimitMB } = require("../src/cache-policy.js");
 
 async function fixture(run) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "localsub-budget '100%-"));

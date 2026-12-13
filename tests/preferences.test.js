@@ -3,11 +3,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const info = require("../Info.json");
+const page = path.join(__dirname, "..", info.preferencesPage);
 
-test("manifest declares the author and an existing preferences page", () => {
+test("manifest declares the author and points to existing plugin entry files", () => {
     assert.equal(info.author.name, "Junghyuk Han");
-    assert.equal(info.preferencesPage, "preferences.html");
-    assert.equal(fs.existsSync(path.join(__dirname, "..", info.preferencesPage)), true);
+    for (const key of ["entry", "globalEntry", "preferencesPage"]) {
+        assert.ok(fs.statSync(path.join(__dirname, "..", info[key])).isFile(), key);
+    }
 });
 
 test("publication metadata enables IINA GitHub updates and keeps package versions aligned", () => {
@@ -17,10 +19,10 @@ test("publication metadata enables IINA GitHub updates and keeps package version
 });
 
 test("preferences use IINA bindings with labels and persistent help text", () => {
-    const html = fs.readFileSync(path.join(__dirname, "..", info.preferencesPage), "utf8");
+    const html = fs.readFileSync(page, "utf8");
     assert.match(html, /<html lang="en">/);
     assert.match(html, /<link rel="stylesheet" href="preferences\.css">/);
-    assert.ok(fs.existsSync(path.join(__dirname, "..", "preferences.css")));
+    assert.ok(fs.existsSync(path.join(path.dirname(page), "preferences.css")));
     for (const [key, id, description] of [
         ["executablePath", "executable-path", "executable-help"],
         ["language", "speech-language", "language-help"],
@@ -40,11 +42,10 @@ test("preferences use IINA bindings with labels and persistent help text", () =>
     assert.match(html, /id="install-tool" type="button"/);
     assert.match(html, /id="choose-tool" type="button"/);
     assert.match(html, /id="tool-status" role="status"/);
-    assert.equal(info.globalEntry, "global.js");
 });
 
 test("cache size uses native numeric constraints with validated saving rather than a blind preference binding", () => {
-    const html = fs.readFileSync(path.join(__dirname, "..", info.preferencesPage), "utf8");
+    const html = fs.readFileSync(page, "utf8");
     const input = html.match(/<input id="cache-size"[^>]+>/)[0];
     assert.match(html, /<label for="cache-size">Maximum cache size \(MB\)<\/label>/);
     assert.match(input, /type="number"/);
@@ -55,7 +56,7 @@ test("cache size uses native numeric constraints with validated saving rather th
 });
 
 test("settings keep technical controls collapsed", () => {
-    const html = fs.readFileSync(path.join(__dirname, "..", info.preferencesPage), "utf8");
+    const html = fs.readFileSync(page, "utf8");
     const primary = html.split(/<main\b[^>]*>/)[1].split("<details>")[0];
     assert.match(html, /<details>\s*<summary>Advanced<\/summary>/);
     const advanced = html.split("<details>")[1].split("</details>")[0];

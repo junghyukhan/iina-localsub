@@ -7,7 +7,7 @@ const { createHash } = require("node:crypto");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const exec = promisify(execFile);
-const { SubtitleCache, validSubtitle } = require("../cache.js");
+const { SubtitleCache, validSubtitle } = require("../src/cache.js");
 const srt = "1\n00:00:00,000 --> 00:00:01,000\nHello.\n";
 
 function fixture() {
